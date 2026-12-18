@@ -654,12 +654,24 @@
     return s;
   }
 
+  // Faded, worn black denim for Ari's jeans
+  const rusticBlackDenim = pixTex(16, (g, s) => {
+    for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
+      let c = pick(['#2a292e', '#2f2d33', '#25242a', '#33313a']);
+      if ((x + y) % 4 === 0) c = '#3a3840';                       // diagonal twill
+      if (y >= 6 && y <= 9 && rand() < 0.55) c = pick(['#46444d', '#4f4c56']);   // worn knees
+      if (y >= 14 && rand() < 0.5) c = '#4a4851';                 // frayed hem
+      g.fillStyle = c; g.fillRect(x, y, 1, 1);
+    }
+    g.fillStyle = '#5a5762'; for (let y = 0; y < s; y += 2) g.fillRect(15, y, 1, 1);   // side seam stitches
+  });
+
   function makeAvatar(o) {
     const g = new THREE.Group();
     const skin = lam(o.skin), shirt = lam(o.shirt);
     const mkLeg = (x) => {
       const leg = new THREE.Group(); leg.position.set(x, 0.75, 0);
-      const m = box(0.25, 0.75, 0.25, lam(o.leg)); m.position.y = -0.375; leg.add(m);
+      const m = box(0.25, 0.75, 0.25, o.legMat || lam(o.leg)); m.position.y = -0.375; leg.add(m);
       const shoe = box(0.27, 0.14, 0.3, lam(o.shoe)); shoe.position.set(0, -0.68, 0.025); leg.add(shoe);
       g.add(leg); return leg;
     };
@@ -709,8 +721,9 @@
   });
   const ari = makeAvatar({
     name: 'Ari', accent: '#7ee0c3',
-    skin: 0xc68c62, shirt: 0x2bb5a0, leg: 0x34497f, shoe: 0xf2f2f2, hair: 0x1b1412,
-    sleeve: 0.6, pocket: 0x23998a,
+    skin: 0xc68c62, shirt: 0x1d1d22, leg: 0x2c2b30, shoe: 0xf2f2f2, hair: 0x1b1412,   // black t-shirt, rustic black jeans
+    sleeve: 0.28, pocket: 0x2b2b32,
+    legMat: new THREE.MeshLambertMaterial({ map: rusticBlackDenim }),
     hatA: '#7ee0c3', hatB: '#ff7eb6', hatTilt: 0.16,
     face: ['HHHHHHHH', 'HHHHHHHH', 'HSSSSSSH', 'SBBSSBBS', 'SWESSEWS', 'SSSSSSSS', 'SSMSSMSS', 'SSSMMSSS'],
     pal: { H: '#1b1412', S: '#c68c62', B: '#1b1412', W: '#ffffff', E: '#1d1a2a', M: '#7a2f2f' },
