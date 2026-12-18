@@ -522,7 +522,7 @@
   function present(w, c1, c2) {
     const g = new THREE.Group();
     const h = w * 0.8;
-    const base = box(w, h, w, lam(c1)); base.position.y = h / 2; g.add(base);
+    const base = box(w, h, w, c1.isMaterial ? c1 : lam(c1)); base.position.y = h / 2; g.add(base);
     const r1 = box(w + 0.02, h + 0.02, w * 0.18, lam(c2)); r1.position.y = h / 2; g.add(r1);
     const r2 = box(w * 0.18, h + 0.02, w + 0.02, lam(c2)); r2.position.y = h / 2; g.add(r2);
     const b1 = box(w * 0.22, w * 0.16, w * 0.12, lam(c2)); b1.position.set(-w * 0.12, h + w * 0.08, 0); b1.rotation.z = 0.4; g.add(b1);
@@ -739,7 +739,10 @@
   GOLD_POS[0] = target.x - 0.78 * 2.5 + 0.62 * 0.8; GOLD_POS[2] = target.z - 0.62 * 2.5 - 0.78 * 0.8;   // floats just behind and above her
   goldPivot.position.set(GOLD_POS[0], GOLD_POS[1], GOLD_POS[2]);
   ari.g.position.set(1.35, 0, 0.55); ari.g.rotation.y = -0.45 + FACE; party.add(ari.g);
-  const gift = present(0.42, 0x2bd4b8, 0xffd166); ari.g.add(gift);
+  const candyStripes = pixTex(16, (g, s) => {   // pink and white stripes for Ari's present
+    for (let x = 0; x < s; x++) { g.fillStyle = (x >> 2) % 2 ? '#fff6fa' : '#ff6fa8'; g.fillRect(x, 0, 1, s); }
+  });
+  const gift = present(0.42, new THREE.MeshLambertMaterial({ map: candyStripes }), 0xd81b60); ari.g.add(gift);
 
   // ---------- Pets: Thara (tuxedo cat), Kowshi (ginger cat) ----------
   function catFace(base, muzzle, eye, stripe) {
