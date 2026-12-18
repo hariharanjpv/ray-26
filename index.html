@@ -169,7 +169,7 @@
 </head>
 <body>
 
-<canvas id="world" aria-label="Ari's house from the shared world, rebuilt block for block at dusk, where Ray celebrates her 26th birthday with Ari beside a cake on the lawn, with their cats Thara and Kowshi and Karikaalan, a black horse in diamond armour"></canvas>
+<canvas id="world" aria-label="Ari's house from the shared world, rebuilt block for block at dusk, where Ray celebrates her 26th birthday with Ari beside a cake on the lawn, with their cats Thara and Kowshi"></canvas>
 
 <div class="hud">
   <section class="card">
@@ -725,7 +725,7 @@
   ari.g.position.set(1.35, 0, 0.55); ari.g.rotation.y = -0.45 + FACE; party.add(ari.g);
   const gift = present(0.42, 0x2bd4b8, 0xffd166); ari.g.add(gift);
 
-  // ---------- Pets: Thara (tuxedo cat), Kowshi (ginger cat), Karikaalan (black horse, diamond armour) ----------
+  // ---------- Pets: Thara (tuxedo cat), Kowshi (ginger cat) ----------
   function catFace(base, muzzle, eye, stripe) {
     const rows = stripe
       ? ['BTBBBBTB', 'BBTBBTBB', 'BBBBBBBB', 'BEPBBPEB', 'BBBBBBBB', 'BBMNNMBB', 'BBMMMMBB', 'BBBBBBBB']
@@ -793,48 +793,6 @@
   thara.tailG.position.set(0, 0.08, -0.3);
   kowshi.g.position.set(0.4, 0, 2.7); party.add(kowshi.g);
 
-  // Karikaalan: black horse in diamond armour, grazing behind the party
-  const armourTex = pixTex(16, (g, s) => {
-    for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
-      const d = (x + y) % 6, e = (x - y + 16) % 6;
-      g.fillStyle = (d === 0 || e === 0) ? '#2a9fa8' : pick(['#5fe3dc', '#6cefe6', '#4fd0cb']);
-      g.fillRect(x, y, 1, 1);
-    }
-    g.fillStyle = '#d8fffb'; g.fillRect(3, 2, 2, 1); g.fillRect(10, 8, 2, 1); g.fillRect(6, 12, 1, 1);
-  });
-  const ARM = new THREE.MeshLambertMaterial({ map: armourTex, emissive: 0x0c3a3a, emissiveIntensity: 0.5 });
-  const hide = lam(0x17151b), mane = lam(0x0b0a0e), hoof = lam(0x3a3238);
-  function makeHorse() {
-    const g = new THREE.Group();
-    const bodyG = new THREE.Group(); bodyG.position.y = 1.2; g.add(bodyG);
-    bodyG.add(box(0.62, 0.62, 1.4, hide));
-    const plate = box(0.68, 0.5, 1.0, ARM); plate.position.set(0, 0.1, 0.05); bodyG.add(plate);
-    const chest = box(0.66, 0.5, 0.12, ARM); chest.position.set(0, -0.02, 0.69); bodyG.add(chest);
-    const rump = box(0.66, 0.3, 0.34, ARM); rump.position.set(0, 0.19, -0.56); bodyG.add(rump);
-    const legs = [];
-    [[-0.2, 0.52], [0.2, 0.52], [-0.2, -0.52], [0.2, -0.52]].forEach(([x, z]) => {
-      const lg = new THREE.Group(); lg.position.set(x, 0.92, z); g.add(lg);
-      const m = box(0.2, 0.8, 0.2, hide); m.position.y = -0.4; lg.add(m);
-      const h = box(0.22, 0.14, 0.22, hoof); h.position.y = -0.85; lg.add(h);
-      legs.push(lg);
-    });
-    const neckG = new THREE.Group(); neckG.position.set(0, 1.4, 0.6); neckG.rotation.x = 0.55; g.add(neckG);
-    const neck = box(0.36, 0.8, 0.42, hide); neck.position.y = 0.36; neckG.add(neck);
-    const neckArm = box(0.4, 0.55, 0.34, ARM); neckArm.position.set(0, 0.36, 0.06); neckG.add(neckArm);
-    const maneM = box(0.12, 0.86, 0.12, mane); maneM.position.set(0, 0.38, -0.25); neckG.add(maneM);
-    const headG = new THREE.Group(); headG.position.set(0, 0.78, 0.05); headG.rotation.x = -0.55; neckG.add(headG);
-    const head = box(0.36, 0.36, 0.72, hide); head.position.set(0, 0.05, 0.26); headG.add(head);
-    const chanfron = box(0.4, 0.2, 0.62, ARM); chanfron.position.set(0, 0.18, 0.3); headG.add(chanfron);
-    const eyeM = lam(0xffffff);
-    [-0.185, 0.185].forEach((x) => { const e = box(0.02, 0.07, 0.07, eyeM, false); e.position.set(x, 0.07, 0.24); headG.add(e); });
-    [-0.1, 0.1].forEach((x) => { const ear = box(0.09, 0.16, 0.07, hide); ear.position.set(x, 0.3, 0.0); headG.add(ear); });
-    const tailG = new THREE.Group(); tailG.position.set(0, 1.42, -0.7); tailG.rotation.x = -0.5; g.add(tailG);
-    const tail = box(0.16, 0.16, 0.7, mane); tail.position.z = -0.32; tailG.add(tail);
-    const tag = nameTag('Karikaalan', '#5fe3dc', 480); tag.position.y = 3.3; g.add(tag);
-    return { g, bodyG, neckG, headG, tailG, legs };
-  }
-  const horse = makeHorse();
-  horse.g.position.set(-0.3, 0, 4.8); horse.g.rotation.y = 1.8; scene.add(horse.g);   // lawn between the party and the house
 
   // ---------- Clouds ----------
   const clouds = [];
@@ -1080,10 +1038,6 @@
     kowshi.legs[0].rotation.x = kw; kowshi.legs[3].rotation.x = kw; kowshi.legs[1].rotation.x = -kw; kowshi.legs[2].rotation.x = -kw;
     kowshi.tailG.rotation.x = 0.5 + Math.sin(t * 1.5) * 0.15; kowshi.tailG.rotation.y = Math.sin(t * 3) * 0.3;
     kowshi.g.position.y = cheering ? Math.abs(Math.sin(t * 5 + 1)) * 0.25 : 0;
-    const graze = Math.sin(t * 0.35) > 0.3;
-    horse.neckG.rotation.x += ((graze ? 1.7 : 0.55) - horse.neckG.rotation.x) * Math.min(1, dt * 2);
-    horse.tailG.rotation.y = Math.sin(t * 1.7) * 0.35;
-    horse.g.position.y = cheering ? Math.abs(Math.sin(t * 3)) * 0.15 : 0;
 
     // Candle flicker
     flames.forEach((f, i) => { f.scale.y = 0.85 + Math.sin(t * 22 + i * 3) * 0.12 + Math.random() * 0.08; f.rotation.y = t * 2; });
