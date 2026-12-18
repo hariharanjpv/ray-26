@@ -238,7 +238,7 @@
   scene.fog = new THREE.Fog(0x8a4688, 60, 130);
 
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 400);
-  const target = new THREE.Vector3(-2, 4.5, 0);
+  const target = new THREE.Vector3();   // set to Ray once she is placed
 
   // ---------- Lights ----------
   scene.add(new THREE.HemisphereLight(0xc2b0ff, 0x3c5a2a, 0.7));
@@ -501,7 +501,7 @@
     FONT[ch].forEach((row, ry) => [...row].forEach((c, rx) => { if (c === '#') goldCells.push([gx + rx + 0.5, 6 - ry, 0]); }));
     gx += 7;
   }
-  const GOLD_POS = [-14, 13, -34], GOLD_SCALE = 1;
+  const GOLD_POS = [0, 5.2, 0], GOLD_SCALE = 0.6;   // x/z set once Ray is placed
   const goldPivot = new THREE.Group();
   goldPivot.position.set(GOLD_POS[0], GOLD_POS[1], GOLD_POS[2]);
   goldPivot.rotation.y = BASE_AZ;
@@ -722,6 +722,9 @@
     ],
   });
   ray.g.position.set(-1.35, 0, 0.55); ray.g.rotation.y = 0.45 + FACE; party.add(ray.g);
+  ray.g.getWorldPosition(target); target.y += 1.2;   // the camera orbits Ray
+  GOLD_POS[0] = target.x - 0.78 * 2.5 + 0.62 * 0.8; GOLD_POS[2] = target.z - 0.62 * 2.5 - 0.78 * 0.8;   // floats just behind and above her
+  goldPivot.position.set(GOLD_POS[0], GOLD_POS[1], GOLD_POS[2]);
   ari.g.position.set(1.35, 0, 0.55); ari.g.rotation.y = -0.45 + FACE; party.add(ari.g);
   const gift = present(0.42, 0x2bd4b8, 0xffd166); ari.g.add(gift);
 
@@ -947,7 +950,7 @@
   let userMoved = false;
   controls.addEventListener('start', () => { userMoved = true; });
 
-  let baseDist = 38;
+  let baseDist = 23;
   const POLAR = 1.25;
   function placeCamera(az) {
     camera.position.set(
@@ -965,8 +968,8 @@
     else if (w > 900) camera.setViewOffset(w, h, -w * 0.13, 0, w, h);
     else camera.setViewOffset(w, h, 0, -h * 0.1, w, h);
     camera.updateProjectionMatrix();
-    if (portrait) goldPivot.position.set(-20, 17, -26); else goldPivot.position.set(GOLD_POS[0], GOLD_POS[1], GOLD_POS[2]);
-    baseDist = portrait ? 58 : (w <= 900 ? 42 : 38);
+    goldPivot.position.set(GOLD_POS[0], GOLD_POS[1] + (portrait ? -1 : 0), GOLD_POS[2]);
+    baseDist = portrait ? 38 : (w <= 900 ? 27 : 23);
     if (!userMoved) placeCamera(0);
   }
   window.addEventListener('resize', resize);
